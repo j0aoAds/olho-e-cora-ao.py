@@ -1,0 +1,281 @@
+# GLOSSÁRIO – Eye → Space (Animação ASCII)
+
+## TERMOS GERAIS
+
+- **ASCII:** Imagem desenhada com caracteres de texto.
+- **FPS:** Quadros por segundo.
+- **SS:** Superamostragem (SuperSampling), calcula SS × SS subpixels por célula e faz a média para suavizar a imagem (antisserrilhamento).
+- **Tk:** Tkinter, biblioteca padrão de interface gráfica do Python.
+- **np:** NumPy, biblioteca para cálculos rápidos com matrizes e arrays.
+- **RNG:** Gerador de números aleatórios.
+- **RGB:** Canais de cores vermelho, verde e azul.
+- **Lerp:** Interpolação linear, mistura entre dois valores.
+- **Smoothstep:** Curva de transição suave de 0 para 1.
+- **Bloom:** Efeito de brilho em que as áreas luminosas espalham luz ao redor.
+- **Vignette:** Escurecimento nas bordas da imagem.
+- **Dither:** Pequena variação aleatória usada para reduzir faixas visíveis de cores.
+- **Tone mapping:** Compressão do brilho para o intervalo de 0 a 1.
+- **Catchlight:** Reflexo luminoso dentro do olho.
+- **Procedural:** Não utiliza arquivos de imagem; tudo é criado matematicamente.
+
+## CONSTANTES (CONFIGURAÇÕES NO INÍCIO)
+
+- **SIZE:** Tamanho da fonte.
+- **ASPECT:** Multiplicador da proporção da imagem (determina a quantidade de colunas).
+- **MAXROWS:** Número máximo de linhas.
+- **TK_MS:** Tempo disponível por quadro para o desenho no Tkinter (milissegundos).
+- **T_OPEN:** Momento em que o olho começa a abrir (segundos).
+- **T_OPEN_D:** Duração da abertura do olho.
+- **T_BLINK:** Momento da piscada.
+- **T_Z0:** Momento em que o zoom começa.
+- **T_ZD:** Duração do zoom.
+- **ZEND:** Quantidade final de zoom.
+- **T_SPACE:** Momento em que a cena espacial começa.
+- **T_HEART:** Momento em que a nebulosa começa a se transformar em coração.
+- **T_HEART_D:** Duração da transformação em coração.
+- **WO:** Metade da largura da abertura do olho.
+- **HU, HL:** Altura da pálpebra superior e inferior.
+- **RI:** Raio da íris.
+- **RP0:** Raio inicial da pupila.
+- **GS0:** Escala inicial de distribuição das estrelas.
+- **GS_MAX:** Limite máximo da distribuição das estrelas.
+- **RAMP:** Caracteres organizados do mais escuro ao mais claro.
+- **NR:** Comprimento de RAMP menos 1 (índice máximo).
+- **CIDX:** Dicionário que associa cada caractere ao seu índice em RAMP.
+- **QL:** Níveis de quantização de cores (24 níveis por canal).
+
+## FUNÇÕES
+
+- **ss(a,b,x):** Smoothstep, converte suavemente um valor do intervalo a-b para 0-1.
+- **ease(t):** Smoothstep escalar (aceleração e desaceleração suaves).
+- **zp(t):** Progresso do zoom (0-1).
+- **mix(a,b,k):** Mistura dois valores por interpolação linear.
+- **_up2:** Aumenta suavemente a resolução de uma pequena grade aleatória 2D.
+- **_norm:** Normaliza o ruído para o intervalo de 0 a 1.
+- **tex2d:** Gera uma textura 2D com várias camadas (fractal).
+- **noise1d:** Gera ruído unidimensional suave.
+- **bil:** Amostragem bilinear, consulta suave de uma textura.
+- **init:** Configura os tamanhos das células, da janela e as grades de coordenadas.
+- **blink_c:** Curva da piscada (0 = aberto, 1 = fechado).
+- **lid_open:** Abertura das pálpebras ao longo do tempo.
+- **gaze:** Calcula a direção do olhar (gx, gy).
+- **lid_edges_scalar:** Posição da borda superior ou inferior da pálpebra em determinado ponto horizontal.
+- **heart_nebula:** Desenha a nuvem da nebulosa em formato de coração no espaço.
+- **eye_scene:** Desenha o olho completo (parte branca, íris, pupila, pálpebras e pele).
+- **reset:** Reinicia o estado da animação.
+- **update_world:** Atualiza as estrelas, estrelas cadentes e o cometa.
+- **put:** Posiciona um caractere com segurança, verificando os limites.
+- **stamp_streak:** Desenha uma estrela cadente ou cometa usando caracteres.
+- **stamp_stars:** Desenha as estrelas usando caracteres.
+- **stamp_lashes:** Desenha os cílios usando caracteres.
+- **bloom:** Aplica o efeito de brilho.
+- **render_cells:** Calcula um quadro e retorna arrays de caracteres e cores.
+- **plan_updates:** Decide quais células serão redesenhadas dentro do limite de processamento.
+- **main:** Cria a janela e inicia o ciclo da animação.
+- **tick:** Função responsável pela atualização e desenho de cada quadro.
+
+## VARIÁVEIS ALEATÓRIAS / TEXTURAS
+
+- **rng:** Gerador aleatório do NumPy (semente fixa: produz o mesmo resultado em cada execução).
+- **prnd:** Gerador aleatório do Python (utilizado para estrelas cadentes).
+- **TS:** Textura da pele.
+- **TG:** Textura granulada, ruído geral e da nebulosa.
+- **TW:** Ruído branco (pelos da sobrancelha e pequenas marcas na pele).
+- **TV, TV2:** Textura de linhas semelhantes a veias; utilizada nas veias da parte branca do olho e do coração.
+- **NA:** Comprimento das tabelas de ruído angular.
+- **A1, A2:** Ruído angular das fibras da íris.
+- **A3:** Oscilação do limite do colarete (anel da íris).
+- **A4:** Padrão de pequenas cavidades e manchas da íris.
+
+## VARIÁVEIS DAS ESTRELAS
+
+- **NS:** Quantidade de estrelas.
+- **SX, SY:** Posição horizontal e vertical das estrelas.
+- **SD:** Profundidade das estrelas.
+- **SB:** Brilho das estrelas.
+- **SCOL:** Cor das estrelas (do azul-branco ao amarelo).
+- **SPH:** Fase de cintilação das estrelas.
+- **SF:** Frequência de cintilação.
+- **streaks:** Lista de estrelas cadentes ativas.
+- **Streak:** Classe de estrela cadente (posição, velocidade, duração, comprimento da cauda e cor).
+- **soft:** Modo de desenho suave (utilizado para o cometa).
+- **S:** Dicionário de estado global (último instante, próxima estrela cadente e existência do cometa).
+
+## MOVIMENTO DOS OLHOS / CÍLIOS
+
+- **GZ:** Quadros-chave do olhar, lista de momentos em que o olhar muda.
+- **UP_L:** Lista de cílios superiores.
+- **LO_L:** Lista de cílios inferiores.
+- **NUP, NLO:** Quantidade de cílios superiores e inferiores.
+- **D:** Dicionário vazio (não utilizado no código).
+- **ARROWS_OK:** Declarado, mas não utilizado.
+
+## TAMANHOS / COORDENADAS (init)
+
+- **CW, CH:** Largura e altura de cada célula, em pixels.
+- **ROWS:** Quantidade de linhas.
+- **COLS:** Quantidade de colunas.
+- **W, H:** Largura e altura de toda a área de desenho (pixels).
+- **GW, GH:** Largura e altura da grade com superamostragem.
+- **X, Y:** Coordenadas normalizadas de cada subpixel (centro = 0, altura = 1 unidade).
+- **RS:** Distância do centro para cada coordenada X e Y.
+- **XC, YC:** Coordenadas dos centros das células.
+- **RSC:** Distância dos centros das células em relação ao centro.
+- **HSC:** Número pseudoaleatório fixo para cada célula (utilizado no efeito Dither).
+
+## VARIÁVEIS DA FUNÇÃO eye_scene
+
+- **z:** Quantidade de zoom.
+- **iz:** Inverso de z (1/z).
+- **px:** Tamanho de um subpixel no espaço do olho (para suavização).
+- **u, v:** Coordenadas no espaço do olho (x e y após o zoom).
+- **gx, gy:** Deslocamento da direção do olhar.
+- **pm_u, pm_v:** Coordenadas relativas ao centro da pupila.
+- **r:** Distância do centro da pupila.
+- **Rp:** Raio da pupila.
+- **Rps:** Raio da pupila na tela (Rp × z).
+- **ou:** Valor de abertura da pálpebra superior.
+- **sp:** Espaço, imagem espacial vista dentro da pupila.
+- **near:** Indica se o zoom está baixo o suficiente para desenhar também a pele e as pálpebras.
+- **s:** Valor de u dividido por WO (posição ao longo do olho, de -1 a 1).
+- **sa:** Versão limitada de s.
+- **wu:** Largura da curva da pálpebra superior, à esquerda e à direita.
+- **cu, cl:** Curvas das pálpebras superior e inferior.
+- **vt:** Coordenada vertical ajustada pela inclinação da pálpebra.
+- **vu, vl:** Posição vertical da borda superior e inferior da pálpebra.
+- **vc:** Linha da pálpebra no estado fechado.
+- **du_in, dl_in:** Distância interna até a pálpebra superior e inferior.
+- **d_in:** Distância interna até a borda mais próxima da abertura do olho.
+- **m_in:** Máscara interna, indica se um ponto está dentro da abertura do olho (0-1).
+- **ia:** Índice angular nas tabelas de ruído.
+- **ang:** Ângulo normalizado (0-1).
+- **rn:** Raio normalizado dentro da íris.
+- **rb, i0, fr:** Faixa radial, parte inteira e fração (para mistura das fibras).
+- **fib:** Brilho das fibras da íris.
+- **zig:** Borda irregular do anel interno da íris.
+- **cr:** Raio do colarete (anel interno da íris).
+- **mm:** Proporção de mistura entre âmbar (parte interna) e ferrugem (parte externa).
+- **amber:** Cor âmbar da parte interna.
+- **rust:** Cor marrom-ferrugem da parte externa.
+- **ir:** Cor da íris.
+- **cry:** Máscara das pequenas cavidades da íris.
+- **scl:** Parte branca do olho.
+- **cw:** Peso dos cantos do olho, usado para calcular a vermelhidão.
+- **sh:** Multiplicador de sombreamento.
+- **vein:** Máscara das veias da parte branca do olho.
+- **im:** Máscara da íris, indica se um ponto está dentro dela.
+- **inside:** Cor dentro da abertura do olho.
+- **vig:** Vinheta, escurecimento na borda da pupila.
+- **pm:** Máscara da pupila (1 = espaço visível).
+- **fade:** Visibilidade do reflexo luminoso, que desaparece conforme o zoom aumenta.
+- **win, win2:** Duas áreas de reflexo luminoso no olho.
+- **dd, dd2:** Distância até os pontos de reflexo.
+- **mid:** Ponto médio entre a pálpebra superior e inferior.
+- **upper:** Indica se um ponto está na região da pálpebra superior.
+- **du, dl:** Distância até a borda superior e inferior da pálpebra.
+- **tx:** Valor da textura da pele.
+- **skin:** Cor da pele.
+- **cr_pos:** Posição da dobra da pálpebra.
+- **lidzone:** Máscara da região da pálpebra.
+- **sb:** Peso central do formato da sobrancelha.
+- **eb:** Máscara da sobrancelha.
+- **hair:** Textura dos pelos da sobrancelha.
+- **line:** Linha escura da pálpebra.
+- **wl:** Linha d'água, vermelhidão na borda inferior do olho.
+- **gl:** Brilho úmido da pálpebra inferior.
+- **sp_:** Pequenos pontos brilhantes na pele.
+- **cg:** Carúncula, parte rosada e carnosa no canto interno do olho.
+
+## VARIÁVEIS DA FUNÇÃO heart_nebula
+
+- **xs, ys:** Coordenadas de entrada.
+- **sz:** Tamanho do coração.
+- **hm:** Transformação do formato de círculo para coração (0-1).
+- **hx, hy:** Coordenadas do coração (dimensionadas).
+- **nC, nD:** Ruído de baixa frequência que distorce o formato.
+- **nA:** Ruído de frequência média que se movimenta ao longo do tempo.
+- **nB:** Ruído fino de alta frequência.
+- **wob:** Multiplicador de oscilação e ondulação da nuvem.
+- **hxw, hyw:** Coordenadas distorcidas.
+- **qc:** Distância com sinal para o círculo.
+- **fh:** Valor da equação do coração.
+- **qh:** Distância com sinal para o coração.
+- **q:** Distância com sinal combinada (negativo = dentro do formato).
+- **ins:** Profundidade dentro do formato (0-1).
+- **body:** Brilho do corpo da nebulosa.
+- **tex:** Multiplicador de textura.
+- **hcol:** Cor do coração (rosa escuro até rosa claro).
+- **halo:** Brilho que se espalha para fora.
+- **rim:** Brilho do contorno.
+- **rid:** Máscara das linhas semelhantes a veias.
+- **drift:** Deslocamento lateral lento da nebulosa.
+- **beat:** Batimento do coração (pequeno aumento e diminuição de tamanho).
+
+## VARIÁVEIS DA FUNÇÃO render_cells
+
+- **prog:** Progresso do zoom (0-1).
+- **idle:** Progresso do pequeno zoom inicial.
+- **zsp:** Zoom na cena espacial.
+- **gs:** Escala de distribuição das estrelas.
+- **gh:** Escala da nebulosa.
+- **full:** Indica se a pupila cobre a tela inteira (somente espaço).
+- **star_amt:** Nível de visibilidade das estrelas.
+- **neb_amt:** Nível de visibilidade da nebulosa.
+- **offx, offy:** Deslocamento causado pela direção do olhar.
+- **img:** Imagem colorida em resolução completa.
+- **pmc:** Máscara da pupila para cada célula.
+- **solid:** Células fora da pupila (desenhadas como sólidas).
+- **cells:** Média das cores por célula.
+- **lum:** Luminância, brilho percebido.
+- **li:** Brilho ajustado pela correção gama.
+- **ri:** Índice de RAMP, caractere escolhido com base no brilho.
+- **idx:** Índice do caractere de cada célula.
+- **fg:** Primeiro plano, cor do caractere.
+- **vigc:** Vinheta aplicada a cada célula.
+- **q:** Cor quantizada (0 até QL-1).
+
+## VARIÁVEIS stamp_*
+
+- **L:** Array de brilho por célula (li).
+- **d:** Profundidade da estrela.
+- **alpha:** Visibilidade da estrela.
+- **ok, ii:** Máscara e índices das estrelas visíveis na tela.
+- **b:** Brilho da estrela.
+- **big:** Estrelas grandes (que recebem raios de luz).
+- **ln:** Comprimento do raio.
+- **hx, hy:** Posição da cabeça da estrela cadente.
+- **dx, dy:** Vetor de direção.
+- **tc:** Caractere da cauda (- | / \).
+- **cl:** Quantidade de fechamento do olho (1 - abertura), em stamp_lashes.
+- **a0:** Ângulo inicial do cílio.
+- **Lh:** Comprimento do cílio.
+- **curl:** Curvatura do cílio.
+- **draw:** Função interna que desenha um cílio célula por célula.
+- **pick:** Escolhe um caractere de acordo com o ângulo (- / | \).
+- **to_cell:** Converte coordenadas do olho em coordenadas de células.
+
+## TKINTER / CICLO PRINCIPAL
+
+- **root:** Janela principal.
+- **cv:** Canvas, área de desenho.
+- **fnt:** Fonte monoespaçada utilizada.
+- **mono:** Família de fonte escolhida.
+- **ch_, cw_:** Altura da linha da fonte e largura do caractere.
+- **items:** Objetos de texto do Canvas, um por célula.
+- **d_idx:** Índices dos caracteres atualmente exibidos na tela.
+- **d_q:** Cores atualmente exibidas na tela.
+- **hexc:** Cache que associa cores aos seus códigos hexadecimais.
+- **hx:** Converte um valor RGB em uma string no formato "#rrggbb".
+- **st:** Estado do temporizador (t0, budget, cost).
+- **budget:** Número máximo de células que podem ser atualizadas em cada quadro.
+- **cost:** Custo médio de desenho por célula (segundos).
+- **delta:** Maior diferença de cor.
+- **need:** Células que precisam ser atualizadas.
+- **prio:** Prioridade (células com caracteres alterados são atualizadas primeiro).
+- **restart:** Reinicia a animação desde o início usando a tecla R.
+- **dt:** Tempo entre dois quadros (variação de tempo).
+
+## TECLAS
+
+- **Esc:** Fecha a animação.
+- **R:** Reinicia a animação.
